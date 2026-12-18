@@ -18,6 +18,9 @@ import youthStrength from '../assets/work/youth-strength.webp'
 import jenaShipping from '../assets/work/jena-shipping.webp'
 import nineStar from '../assets/work/ninestar.webp'
 import felixiaHub from '../assets/work/felixia-hub.webp'
+import memoriHome from '../assets/work/memori-home.webp'
+import memoriLevels from '../assets/work/memori-levels.webp'
+import memoriLogin from '../assets/work/memori-login.webp'
 
 export type Category = 'fullstack' | 'frontend' | 'design'
 
@@ -38,11 +41,29 @@ export type Project = {
   stack: string[]
   href: string
   img: string
+  /**
+   * Phone screenshots (375×812) for a mobile-first project. When set, the card
+   * shows them in phone frames — the middle one in front — instead of `img`.
+   */
+  screens?: string[]
   /** Promotes into the three large cards. Keep this at exactly 3. */
   featured?: boolean
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'memori',
+    categories: ['fullstack'],
+    title: 'Memori',
+    year: '2026',
+    role: 'Full-stack build — mobile-first PWA',
+    blurb:
+      'A mobile-first JLPT study app for Burmese speakers learning Japanese — a six-week plan of daily Kanji, vocabulary and grammar lessons, reviews that come back when they are due, a mistakes deck and weekly tests, plus Study Lens, which reads a sign, a menu or a textbook page and shows it in Burmese and English with furigana. Installable and offline-first: progress queues in IndexedDB and syncs to Supabase. In English and Burmese.',
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'PWA'],
+    href: 'https://memori-japan.vercel.app/',
+    img: memoriHome,
+    screens: [memoriLevels, memoriHome, memoriLogin],
+  },
   {
     slug: 'cavern-resort',
     categories: ['design', 'frontend'],

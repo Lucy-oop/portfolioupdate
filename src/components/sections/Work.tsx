@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, GalleryHorizontal, LayoutGrid, List } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, GalleryHorizontal, LayoutGrid, List, Smartphone } from 'lucide-react'
 import Section from '../ui/Section'
 import Reveal from '../ui/Reveal'
 import Tag from '../ui/Tag'
@@ -604,22 +604,33 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
       data-cursor="View"
       className="tile tile-hover group flex h-full flex-col overflow-hidden"
     >
-      <div className="aspect-16/10 overflow-hidden border-b border-line bg-canvas-sunk">
-        <img
-          src={p.img}
-          alt={`${p.title} screenshot`}
-          loading="lazy"
-          draggable={false}
-          className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-      </div>
+      {p.screens?.length ? (
+        <PhoneStack title={p.title} screens={p.screens} />
+      ) : (
+        <div className="aspect-16/10 overflow-hidden border-b border-line bg-canvas-sunk">
+          <img
+            src={p.img}
+            alt={`${p.title} screenshot`}
+            loading="lazy"
+            draggable={false}
+            className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-wider text-muted">
           <span>
             {String(index + 1).padStart(2, '0')} · {p.year}
           </span>
-          {p.featured && <span className="text-lilac">Featured</span>}
+          {p.featured ? (
+            <span className="text-lilac">Featured</span>
+          ) : p.screens?.length ? (
+            <span className="flex items-center gap-1">
+              <Smartphone size={11} aria-hidden />
+              Mobile
+            </span>
+          ) : null}
         </div>
 
         <div className="flex items-start justify-between gap-3">
@@ -643,6 +654,57 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
         </ul>
       </div>
     </a>
+  )
+}
+
+/*
+ * Mobile-first projects: up to three phone screens fanned out in the card's
+ * 16:10 slot, the middle one in front, all rising from the bottom edge so the
+ * card keeps the same size as its desktop neighbours. On hover the side
+ * phones lean out and the front one lifts.
+ */
+const PHONE_LEFT = 'left-[8%] top-[25%] w-[28%] -rotate-6 group-hover:-translate-x-1.5 group-hover:-rotate-9'
+const PHONE_FRONT = 'left-1/2 top-[9%] z-10 w-[33%] -translate-x-1/2 group-hover:-translate-y-1.5'
+const PHONE_RIGHT = 'right-[8%] top-[25%] w-[28%] rotate-6 group-hover:translate-x-1.5 group-hover:rotate-9'
+const phoneLayouts = [[PHONE_FRONT], [PHONE_LEFT, PHONE_FRONT], [PHONE_LEFT, PHONE_FRONT, PHONE_RIGHT]]
+
+function PhoneStack({ title, screens }: { title: string; screens: string[] }) {
+  const shown = screens.slice(0, 3)
+  const layout = phoneLayouts[shown.length - 1]
+  return (
+    <div className="relative aspect-16/10 overflow-hidden border-b border-line bg-[#efe5d7] dark:bg-[#2a2420]">
+      {/* A low sun behind the phones, in the app's own terracotta. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(70%_85%_at_50%_100%,rgb(217_130_91/0.5),transparent_70%)]"
+      />
+      {shown.map((src, i) => {
+        const front = layout[i] === PHONE_FRONT
+        return (
+          <div
+            key={src}
+            className={cn(
+              'absolute transition-[translate,rotate] duration-500 ease-out-soft',
+              layout[i]
+            )}
+          >
+            <div className="relative rounded-[16px] bg-[#0b0a09] p-[3px] shadow-[0_16px_36px_-10px_rgb(0_0_0/0.7)] ring-1 ring-white/12">
+              <img
+                src={src}
+                alt={front ? `${title} screenshot` : ''}
+                loading="lazy"
+                draggable={false}
+                className="block aspect-[375/812] w-full rounded-[13px] object-cover object-top"
+              />
+              <span
+                aria-hidden
+                className="absolute left-1/2 top-[6px] h-[4px] w-[22%] -translate-x-1/2 rounded-full bg-[#0b0a09]"
+              />
+            </div>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
